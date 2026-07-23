@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="АБСОЛЮТ">
+<link rel="manifest" href='data:application/manifest+json,{"name":"АБСОЛЮТ","short_name":"АБСОЛЮТ","start_url":".","display":"standalone","background_color":"#0a0a0c","theme_color":"#0a0a0c","icons":[{"src":"data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 192 192%22><rect width=%22192%22 height=%22192%22 rx=%2242%22 fill=%22%23ff7a18%22/><text x=%2296%22 y=%22134%22 font-size=%22120%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22>А</text></svg>","sizes":"192x192","type":"image/svg+xml"}]}'>
+<link rel="apple-touch-icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="%23ff7a18"/><text x="96" y="134" font-size="120" font-family="Arial" font-weight="700" fill="white" text-anchor="middle">А</text></svg>'>
+<title>АБСОЛЮТ — Чек-лист</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onerror="window.__noSDK=true"></script>
+<style>
+:root{
+  --bg:#0a0a0c; --bg2:#101013; --card:rgba(255,255,255,.035); --card2:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --txt:#f4f4f6; --txt2:#9a9aa4; --txt3:#62626c;
+  --acc:#ff7a18; --acc2:#ffb347; --acc-soft:rgba(255,122,24,.14);
+  --core:#ff7a18; --base:#e9e9ee; --rec:#5b8def; --abs:#b07cff; --min:#ff5c5c;
+  --ok:#3ddc97; --radius:18px; --maxw:780px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);color:var(--txt);background:var(--bg);
+  background-image:radial-gradient(1200px 600px at 80% -10%,rgba(255,122,24,.10),transparent 60%),
+                   radial-gradient(900px 500px at -10% 110%,rgba(176,124,255,.07),transparent 55%);
+  background-attachment:fixed;min-height:100vh;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:40;backdrop-filter:saturate(160%) blur(20px);-webkit-backdrop-filter:saturate(160%) blur(20px);
+  background:linear-gradient(to bottom,rgba(10,10,12,.92),rgba(10,10,12,.62));border-bottom:1px solid var(--line)}
+.hdr{max-width:var(--maxw);margin:0 auto;padding:14px 18px 12px;
+  padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+.hdr-top{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:34px;height:34px;flex:0 0 auto;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));
+  display:grid;place-items:center;font-weight:800;color:#1a0e02;font-size:18px;box-shadow:0 6px 18px rgba(255,122,24,.35)}
+.brand h1{font-size:17px;margin:0;letter-spacing:.14em;font-weight:700;white-space:nowrap}
+.brand .sub{font-size:10.5px;color:var(--txt3);letter-spacing:.18em;text-transform:uppercase;margin-top:1px}
+.hdr-right{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto}
+.sync{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--txt3);background:var(--card);border:1px solid var(--line);
+  border-radius:99px;padding:4px 9px;cursor:pointer;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.sync .dot{width:7px;height:7px;flex:0 0 auto;border-radius:50%;background:var(--txt3)}
+.sync.cloud .dot{background:var(--ok)} .sync.local .dot{background:var(--acc2)} .sync.off .dot{background:var(--min)}
+.iconbtn{width:32px;height:32px;flex:0 0 auto;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--txt2);
+  display:grid;place-items:center;cursor:pointer;padding:0;transition:.15s}
+.iconbtn:hover{color:var(--acc2);border-color:var(--line2)}
+.iconbtn svg{width:17px;height:17px;display:block}
+.pbar{height:5px;border-radius:99px;background:var(--card2);margin-top:12px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.pmeta{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:11.5px;color:var(--txt2)}
+.pmeta b{color:var(--txt)} .streak{color:var(--acc2);font-weight:700}
+.modes{display:flex;gap:8px;margin-top:12px}
+.mode{flex:1;border:1px solid var(--line);background:var(--card);color:var(--txt2);border-radius:12px;
+  padding:9px 10px;font-size:12px;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:.2s;font-family:inherit}
+.mode.on{background:var(--card2);color:var(--txt);border-color:var(--line2)}
+.mode.min.on{background:rgba(255,92,92,.14);border-color:rgba(255,92,92,.4);color:#ffd2d2}
+.tabs{display:flex;gap:8px;margin-top:12px}
+.tab{flex:1;border:1px solid var(--line);background:transparent;color:var(--txt2);border-radius:12px;
+  padding:10px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;font-family:inherit}
+.tab.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a0e02;border-color:transparent;box-shadow:0 6px 18px rgba(255,122,24,.28)}
+.search{margin-top:12px;position:relative}
+.search input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--txt);
+  padding:11px 14px 11px 38px;font-size:13.5px;font-family:inherit;outline:none}
+.search input:focus{border-color:var(--line2)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--txt3)}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--txt2);border-radius:99px;
+  padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:.18s;white-space:nowrap;font-family:inherit}
+.chip.on{color:#1a0e02;border-color:transparent}
+.chip[data-l="core"].on{background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.chip[data-l="base"].on{background:var(--base)}
+.chip[data-l="recovery"].on{background:var(--rec);color:#fff}
+.chip[data-l="absolute"].on{background:var(--abs);color:#fff}
+.chip[data-l="all"].on{background:var(--card2);color:var(--txt);border-color:var(--line2)}
+.rings{display:flex;gap:10px;overflow-x:auto;padding:8px 0 6px;scrollbar-width:none}
+.rings::-webkit-scrollbar{display:none}
+.ring{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;
+  display:flex;align-items:center;gap:10px;min-width:124px}
+.ring svg{transform:rotate(-90deg)}
+.ring .rl{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--txt3)}
+.ring .rv{font-size:15px;font-weight:700;margin-top:1px}
+.sec{margin-top:22px}
+.sec-h{display:flex;align-items:center;gap:10px;margin:0 2px 10px}
+.sec-h .dot{width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.sec-h h2{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--txt2);margin:0;font-weight:700}
+.sec-h .cnt{margin-left:auto;font-size:11px;color:var(--txt3)}
+.item{display:flex;gap:11px;align-items:flex-start;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:13px 12px 13px 14px;margin-bottom:8px;position:relative;overflow:hidden;transition:background .18s,border-color .18s}
+.item .checkzone{flex:1;min-width:0;cursor:pointer;display:flex;gap:11px}
+.item.done{background:rgba(61,220,151,.06);border-color:rgba(61,220,151,.22)}
+.item.done .txt{color:var(--txt3);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+.box{flex:0 0 auto;width:24px;height:24px;border-radius:8px;border:1.6px solid var(--line2);margin-top:1px;
+  display:grid;place-items:center;transition:.18s;background:rgba(255,255,255,.02)}
+.item.done .box{background:linear-gradient(135deg,var(--ok),#2bbd80);border-color:transparent}
+.box svg{width:14px;height:14px;opacity:0;transform:scale(.5);transition:.18s}
+.item.done .box svg{opacity:1;transform:scale(1)}
+.body{flex:1;min-width:0}
+.row1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.time{font-size:11px;color:var(--acc2);font-weight:700;font-variant-numeric:tabular-nums}
+.badge{font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:2.5px 7px;border-radius:6px}
+.b-core{background:var(--acc-soft);color:var(--acc2)} .b-base{background:rgba(233,233,238,.12);color:#cfcfd6}
+.b-recovery{background:rgba(91,141,239,.16);color:#9bbcff} .b-absolute{background:rgba(176,124,255,.16);color:#cdabff}
+.txt{font-size:14px;line-height:1.42;margin-top:5px;color:var(--txt)}
+.note{font-size:11.5px;line-height:1.4;color:var(--txt3);margin-top:6px;padding-left:9px;border-left:2px solid var(--line2)}
+.infobtn{flex:0 0 auto;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.02);
+  color:var(--txt2);display:grid;place-items:center;cursor:pointer;font-size:14px;font-style:italic;font-family:Georgia,serif;align-self:center;transition:.15s}
+.infobtn:hover{color:var(--acc2);border-color:var(--line2)}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:6px 6px 6px 14px;margin-bottom:9px;display:flex;gap:8px;align-items:center}
+.ex .exbody{flex:1;min-width:0}
+.ex .t{font-size:13.5px;font-weight:600;color:#ffb4b4;display:flex;gap:8px;align-items:flex-start}
+.ex .t .x{color:var(--min);font-weight:800;flex:0 0 auto}
+.ex .r{font-size:12px;color:var(--txt2);margin-top:6px;line-height:1.45}
+.rules{margin-top:24px}
+.rule{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:7px}
+.rule .n{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:var(--acc-soft);color:var(--acc2);display:grid;place-items:center;font-size:11px;font-weight:800}
+.rule .rt{font-size:13px;line-height:1.4;color:var(--txt2)} .rule .rt b{color:var(--txt)}
+.empty{text-align:center;color:var(--txt3);padding:40px 10px;font-size:13px}
+.foot{text-align:center;color:var(--txt3);font-size:11px;padding:30px 0 10px;line-height:1.6}
+.foot .reset{background:none;border:1px solid var(--line);color:var(--txt2);border-radius:10px;padding:7px 14px;font-size:11.5px;cursor:pointer;font-family:inherit;margin-top:10px}
+.hidden{display:none!important}
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:flex;align-items:flex-end;justify-content:center;padding:0;animation:fade .2s ease}
+@media(min-width:700px){.overlay{align-items:center;padding:20px}}
+.modal{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:linear-gradient(180deg,#16161a,#101013);
+  border:1px solid var(--line2);border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:slideup .25s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:700px){.modal{border-radius:22px}}
+.modal .mhead{display:flex;align-items:flex-start;gap:12px}
+.modal .mtitle{font-size:16px;font-weight:700;line-height:1.35;flex:1}
+.modal .mclose{flex:0 0 auto;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--txt2);cursor:pointer;font-size:17px;display:grid;place-items:center}
+.modal .mbadges{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.modal .mnote{margin-top:12px;font-size:12.5px;color:var(--acc2);background:var(--acc-soft);border-radius:12px;padding:10px 12px;line-height:1.45}
+.modal .mdesc{margin-top:14px;font-size:14px;line-height:1.6;color:var(--txt);white-space:pre-line}
+.screen{position:fixed;inset:0;z-index:200;background:var(--bg);
+  background-image:radial-gradient(900px 500px at 50% -10%,rgba(255,122,24,.12),transparent 60%);
+  display:flex;align-items:center;justify-content:center;padding:24px}
+.authcard{width:100%;max-width:400px;background:linear-gradient(180deg,#16161a,#101013);border:1px solid var(--line2);border-radius:22px;padding:26px 22px}
+.authcard .logo{margin:0 auto 14px}
+.authcard h2{text-align:center;font-size:18px;letter-spacing:.1em;margin:0 0 4px}
+.authcard .lead{text-align:center;color:var(--txt2);font-size:13px;line-height:1.5;margin:0 0 20px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);margin-bottom:6px}
+.field input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:12px 14px;font-size:14px;font-family:inherit;outline:none}
+.field input:focus{border-color:var(--line2)}
+.btn{width:100%;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+.btn.primary{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a0e02}
+.btn.ghost{background:var(--card);color:var(--txt2);border:1px solid var(--line);margin-top:10px}
+.btn:hover{filter:brightness(1.05)}
+.authswitch{text-align:center;margin-top:14px;font-size:12.5px;color:var(--txt2)}
+.authswitch a{color:var(--acc2);cursor:pointer;text-decoration:underline}
+.err{color:#ff9a9a;font-size:12px;margin:8px 0;min-height:14px;text-align:center}
+.ok{color:var(--ok);font-size:12px;margin:8px 0;text-align:center}
+.hint{font-size:11.5px;color:var(--txt3);line-height:1.5;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.hint code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:5px;font-size:11px}
+.onb .modal{text-align:center}
+.onb .quote{font-size:22px;font-weight:800;letter-spacing:.02em;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;margin:8px 0 6px}
+.onb .qsub{color:var(--txt2);font-size:13px;line-height:1.5}
+.onb ul{text-align:left;color:var(--txt2);font-size:13px;line-height:1.7;margin:16px 0;padding-left:18px}
+.onb ul b{color:var(--txt)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes slideup{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:880px){
+  body{padding-bottom:40px} .hdr{padding:18px 24px 14px;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+  .wrap{padding:0 24px} .brand h1{font-size:19px}
+  .modes,.tabs,.search{max-width:540px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px} .grid2 .item{margin-bottom:0}
+}
+</style>
+</head>
+<body>
+
+<div class="screen hidden" id="authScreen">
+  <div class="authcard">
+    <div class="logo">А</div>
+    <h2 id="authTitle">АБСОЛЮТ</h2>
+    <p class="lead" id="authLead">Войди, чтобы синхронизировать прогресс между устройствами. Или работай локально.</p>
+    <div id="authForms">
+      <div class="field"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@mail.com"></div>
+      <div class="field"><label>Пароль</label><input id="authPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+      <div class="err" id="authErr"></div>
+      <button class="btn primary" id="authSubmit">Войти</button>
+      <div class="authswitch"><span id="authToggleText">Нет аккаунта?</span> <a id="authToggle">Зарегистрироваться</a></div>
+      <button class="btn ghost" id="authLocal">Продолжить без облака (локально)</button>
+      <div class="hint" id="cloudHint" style="display:none">
+        <b>Настройка Supabase (1 раз):</b> создай проект на supabase.com → Settings → API → скопируй <code>URL</code> и <code>anon public</code> key → вставь ниже. Создай таблицу + RLS (SQL из предыдущего шага). В Authentication включи Email provider.
+        <div class="field" style="margin-top:10px"><label>Supabase URL</label><input id="sbUrl" placeholder="https://xxxxx.supabase.co"></div>
+        <div class="field"><label>anon key</label><input id="sbKey" placeholder="eyJhbGciOi..."></div>
+        <button class="btn primary" id="sbSave" style="margin-top:4px">Сохранить и подключиться</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr">
+    <div class="hdr-top">
+      <div class="brand"><div class="logo">А</div><div><h1>АБСОЛЮТ</h1><div class="sub">ежедневный протокол</div></div></div>
+      <div class="hdr-right">
+        <div class="sync local" id="syncBadge" title="Статус синхронизации"><span class="dot"></span><span id="syncTxt">локально</span></div>
+        <button class="iconbtn" id="btnSettings" title="Облако / экспорт / импорт" aria-label="Настройки">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="pbar"><i id="pfill"></i></div>
+    <div class="pmeta"><span>Прогресс дня · <span class="streak" id="streakTxt">🔥 0</span></span><span><b id="pnum">0</b> / <span id="ptot">0</span></span></div>
+    <div class="modes">
+      <button class="mode on" id="mNormal">Обычный режим</button>
+      <button class="mode min" id="mMin">🚨 Аварийный · МИНИМУМ</button>
+    </div>
+    <div class="tabs" id="tabsWrap">
+      <button class="tab on" data-tab="do">✅ Делать</button>
+      <button class="tab" data-tab="ex">⛔ Исключить</button>
+    </div>
+    <div class="search" id="searchWrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input id="searchInput" placeholder="Поиск по пунктам…"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="viewDo">
+    <div class="chips" id="chips"></div>
+    <div class="rings" id="rings"></div>
+    <div id="list"></div>
+    <div class="rules" id="rulesWrap"><div class="sec-h"><span class="dot"></span><h2>⚙️ Правила системы</h2></div><div id="rules"></div></div>
+    <div class="foot">Данные хранятся локально и (при входе) в Supabase.<br>Ежедневные пункты сбрасываются в 04:00.
+      <br><button class="reset" id="resetDay">Сбросить галочки дня</button></div>
+  </section>
+  <section id="viewEx" class="hidden">
+    <div class="sec" style="margin-top:18px"><div class="sec-h"><span class="dot" style="background:var(--min)"></span><h2>Не делать · исключить</h2></div><div id="exList"></div></div>
+    <div class="foot">Эти пункты работают против твоих целей или ломают систему. Нажми ⓘ, чтобы понять почему.</div>
+  </section>
+</main>
+
+<div class="overlay hidden" id="infoOverlay"><div class="modal" id="infoModal"></div></div>
+<div class="overlay hidden onb" id="onbOverlay"><div class="modal">
+  <div class="quote">Абсолют не торгуется.</div>
+  <div class="qsub">Твоя стоп-фраза. Срыв начинается с торга с собой — эта фраза его обрывает.</div>
+  <ul>
+    <li><b>✅ Делать</b> — чек-лист дня. Тап по строке = отметить; по <b>ⓘ</b> = прочитать, как и зачем.</li>
+    <li><b>⛔ Исключить</b> — то, что ломает систему. Не возвращай это обратно.</li>
+    <li><b>⚡ Ядро</b> — 13 пунктов с максимальным эффектом. Начни с них.</li>
+    <li><b>🚨 МИНИМУМ</b> — 5 пунктов выживания в плохой день. 5 лучше, чем 0.</li>
+    <li><b>🔴 режим кожи</b> — описан внутри пунктов ухода. Когда кожа в огне — сворачивай активы.</li>
+    <li><b>⚙ облако</b> — вход через Supabase синхронизирует прогресс между iPhone и ноутбуком.</li>
+  </ul>
+  <button class="btn primary" id="onbClose">Понял, начинаю</button>
+</div></div>
+
+<script>
+/* ===== SUPABASE CONFIG — вставь свои или оставь пустым (экран настроек / локальный режим) ===== */
+let SUPABASE_URL = "";
+let SUPABASE_KEY = "";
+/* =========================================================================================== */
+
+const LVL={core:{n:"Ядро",c:"b-core"},base:{n:"База",c:"b-base"},recovery:{n:"Восстановление",c:"b-recovery"},absolute:{n:"Абсолют",c:"b-absolute"}};
+const PERSIST=new Set(["Вода, экология и быт","Еженедельно / периодически"]);
+const SUNDAY=new Set(["Воскресенье"]);
+const SECS=["Утро","Завтрак","День","Тренировка","Вечер · уход","Ритуал перед сном","Зубы","Вода, экология и быт","Сауна","Воскресенье","Еженедельно / периодически"];
+
+const D=[
+{s:"Утро",t:"07:15",x:"«Нулевой вдох» (выдох 10–15 сек) + стакан тёплой воды с лимоном",l:"base",d:"Что: первый акт дня — длинный выдох до конца, затем медленный вдох; плюс стакан тёплой воды с лимоном.\nКак: сидя на краю кровати, выдохни весь воздух (10–15 сек), пауза, мягкий вдох носом. Выпей воду.\nЗачем: выдох активирует блуждающий нерв и парасимпатику — начинаешь день в контроле, а не в тревоге. Вода с лимоном — гидратация и запуск ЖКТ.\nНюанс: лимон через трубочку или полоскание после — кислота на эмаль. При рефлюксе/гастрите — просто вода."},
+{s:"Утро",t:"07:16",x:"Заправить кровать",l:"base",d:"Что: первая завершённая задача дня.\nЗачем: микро-победа задаёт тон «я выполняю, а не откладываю». Якорь дисциплины.\nНюанс: делай сразу, не «потом»."},
+{s:"Утро",t:"07:20",x:"Контраст лица: 30 сек холодной → 30 сек тёплой → 30 сек холодной",l:"absolute",fire:1,d:"Что: чередование температур на лице.\nЗачем: тонус сосудов, бодрость, тренировка вегетатики.\n🔴 В обострении кожи: СТОП — холод и перепады триггерят реактивную/розацеа-подобную кожу.\nНюанс: не ледяная вода; не при куперозе."},
+{s:"Утро",t:"07:22",x:"Холодовая стимуляция: стопы и голени холодной водой (30–60 сек), растереть",l:"absolute",d:"Что: холод на стопы/голени.\nЗачем: дофамин и норадреналин растут плавно и держатся часами; бодрость без отката кофеина.\nНюанс: растирай после до тепла. Не при лихорадке."},
+{s:"Утро",t:"07:24",x:"МФР стоп по 1 мин массажным мячом + short foot 2×10 на ногу",l:"recovery",d:"Что: прокатка стопы мячом + «короткая стопа» (подтянуть свод без сгибания пальцев).\nЗачем: стопа — фундамент осанки; лучше баланс, колени, приседы.\nНюанс: больно в меру — норма; не дави до острой боли."},
+{s:"Утро",t:"07:26",x:"ПАУЗА: сесть, спокойное дыхание носом",l:"base",d:"Что: 30–60 сек тишины и носового дыхания между блоками.\nЗачем: буфер между стимулами, осознанность вместо автопилота."},
+{s:"Утро",t:"07:30",x:"«Дыхание Мориарти» 15 мин (гипервентиляция + задержки)",l:"absolute",d:"Что: цикл гипервентиляций с задержками (метод Вима Хофа).\nЗачем: толерантность к CO2/гипоксии, выброс адреналина, контроль вегетатики.\nНюанс: ТОЛЬКО сидя/лёжа, никогда в воде/за рулём/стоя. При гипертонии/сердце — осторожно."},
+{s:"Утро",t:"07:45",x:"Умывание Bioderma Sensibio DS+ (вспенить, смыть)",l:"base",fire:1,d:"Что: гель с пироктоном и цинком под себорею/покраснения.\nКак: вспенить, 30 сек, смыть, промокнуть.\n🔴 В обострении: если щиплет/стягивает — мицеллярка Sensibio H2O или прохладная вода.\nНюанс: pH ~5.5, без отдушки."},
+{s:"Утро",t:"07:47",x:"Гуаша: 3–4 капли оливкового масла → массаж 3–4 мин → СМЫТЬ гелем",l:"absolute",fire:1,d:"Что: массаж лица скребком по маслу, затем смыть.\nЗачем: лимфодренаж, снятие отёчности.\n⛔ НЕ в утро после кислотного вечера.\n🔴 В обострении: СТОП — механика усугубляет воспаление.\nНюанс: масло смывай — иначе комедогенно."},
+{s:"Утро",t:"07:53",x:"Сыворотка витамин C на СУХУЮ кожу (LRP C10)",l:"base",fire:1,d:"Что: 10% аскорбиновой кислоты.\nКак: на СУХУЮ кожу первой; mixsoon/крем после.\nЗачем: антиоксидант + усиление SPF + осветление пятен + синтез коллагена.\n🔴 В обострении: СТОП — кислота на пробитом барьере = жжение.\nНюанс: пожелтела/пахнет — окислилась, замени."},
+{s:"Утро",t:"07:55",x:"mixsoon Bean Essence (распределить, дать впитаться)",l:"base",fire:1,d:"Что: эссенция из ферментированной сои (моно-состав).\nЗачем: увлажнение + противовоспалительное + микробиом; не конфликтует ни с чем — можно в 🔴 и после активов.\n⚠️ Патч-тест за ухом 24–48 ч (реактивная кожа, перекрёстный синдром).\nНюанс: топическая соя НЕ даёт системного эстрогенного эффекта."},
+{s:"Утро",t:"07:57",x:"Увлажнение: Bruno Vassari oil-free gel (если срок ок) ИЛИ CeraVe PM (если gel просрочен)",l:"base",fire:1,d:"Что: лёгкий слой под SPF.\nКак: проверь срок Bruno Vassari (код 2203); если мёртв — CeraVe PM.\n🔴 В обострении: вместо этого — Cicaplast толстым слоем.\nНюанс: oil-free gel — для жирной кожи; если сухо — бери CeraVe."},
+{s:"Утро",t:"08:00",x:"SPF 50 — последним шагом",l:"base",c:1,fire:1,d:"Что: солнцезащита, финал утра.\nОбычный режим: LRP Anthelios Anti-Imperfections (в нём ниацинамид — отдельную ниацинамид-сыворотку НЕ надо).\n🔴 В обострении: МИНЕРАЛЬНЫЙ SPF (ZnO/TiO₂) — химический щиплет пробитый барьер.\nЗачем: 80% старения = УФ; без SPF кислоты/ретиноид работают ПРОТИВ тебя. Каждый день.\nНюанс: ~2 пальца на лицо+шею."},
+{s:"Утро",t:"08:00",x:"Утренняя медитация осознанности 5 мин",l:"recovery",d:"Что: 5 мин наблюдения за дыханием без оценки.\nЗачем: ↓кортизол, тренировка тормоза импульсов, ↑HRV.\nНюанс: блуждание ума = тренировка, не провал."},
+{s:"Утро",t:"08:00",x:"Утренний солнечный свет 5–10 мин у окна (пасмурно 20 мин; зима — лампа 10 000 люкс)",l:"core",c:1,d:"Что: яркий свет в глаза в первый час после подъёма.\nЗачем: циркадный пик кортизола → ровная энергия днём и сон вечером.\nНюанс: зимой в Москве — лампа 10 000 люкс обязательна. Не смотри в солнце."},
+{s:"Утро",t:"08:05",x:"Мьюинг: язык к нёбу, носовое дыхание (держать 24/7)",l:"base",d:"Что: весь язык прижат к нёбу, губы сомкнуты, дыхание носом.\nЗачем: тонус мышц лица/шеи, NO, паттерн прикуса.\nНюанс: после 25 кость не перестроится — это про тонус, не про новую челюсть. Не зажимай ВНЧС."},
+{s:"Утро",t:"08:30",x:"💊 ALCAR 500 мг + ALA 300 мг + L-тирозин 500–1000 мг (натощак)",l:"base",d:"Что: митохондриальный + дофаминовый стек натощак.\nЗачем: ALCAR — митохондрии/мозг; ALA — антиоксидант; тирозин — предшественник дофамина (фокус).\nНюанс: в дни EMS сюда + 17:00 ещё 500 мг ALCAR = 1000 мг (норма). Тирозин не на ночь."},
+{s:"Завтрак",t:"09:00",x:"Чиа-пудинг на кефире 2.5–3.2% (2 ст.л. чиа + 150–200 мл, замочить на ночь)",l:"base",d:"Что: замоченные чиа на кефире.\nЗачем: омега-3 ALA, клетчатка, пробиотики, сытость.\nНюанс: замачивай с ночи."},
+{s:"Завтрак",t:"09:00",x:"120 г малины/голубики + 1 ст.л. свежесмолотого льна",l:"base",d:"Что: ягоды + молотый лён.\nЗачем: антоцианы, лигнаны (метаболизм эстрогенов), омега-3.\nНюанс: лён мели СВЕЖИМ."},
+{s:"Завтрак",t:"09:00",x:"🥚 Белок завтрака: 2–3 желтка + усиление (2 целых яйца / 3 белка / 150–200 г творога 5% / порция whey)",l:"base",d:"Что: добираем белок и ЛЕЙЦИН с утра.\nЗачем: одни желтки = мало лейцина → пропущенный сигнал синтеза на полдня. Добавь яйца/творог/whey, чтобы пробить лейцин-порог 2.5–3 г.\nНюанс: желтки оставь (холин, вит A/D, холестерин для гормонов), но белка в них мало."},
+{s:"Завтрак",t:"09:00",x:"💊 CoQ10 (убихинол) 100–200 мг",l:"base",d:"Что: кофермент Q10 (убихинол усваивается лучше).\nЗачем: митохондрии, энергия, сердце.\nНюанс: жирорастворим — пей с завтраком."},
+{s:"Завтрак",t:"09:00",x:"💊 PQQ 10–20 мг",l:"base",d:"Что: пирролохинолинхинон.\nЗачем: биогенез новых митохондрий (синергия с CoQ10), нейропротекция.\nНюанс: уровень 2–3; безопасен."},
+{s:"Завтрак",t:"09:00",x:"💊 Витамин D3 4000 МЕ (зима 5000–8000) + K2 (MK-7) 90–100 мкг",l:"core",c:1,d:"Что: D3 + K2 вместе.\nЗачем: D3 — тестостерон/иммунитет/кости; K2 направляет кальций в кости, не в сосуды.\nНюанс: зимой доза выше; раз в 6 мес проверяй 25(OH)D (цель ~40–60 нг/мл). С едой."},
+{s:"Завтрак",t:"09:00",x:"💊 Бор 6 мг (5 дней приём / 2 дня перерыв)",l:"absolute",d:"Что: бор, схема 5/2.\nЗачем: ↓SHBG → больше свободного T; кости, метаболизм эстрогенов.\nНюанс: перерыв 2 дня — чтобы не накапливался."},
+{s:"Завтрак",t:"09:00",x:"💊 Селен: 2–3 бразильских ореха (отдельную добавку селена НЕ добавлять)",l:"base",d:"Что: селен из орехов.\nЗачем: щитовидная, антиоксидант, качество спермы.\n⛔ НЕ дублируй добавкой — токсичен в избытке. 2–3 ореха = норма."},
+{s:"Завтрак",t:"09:00",x:"💊 Креатин 5 г — ТОЛЬКО в дни отдыха (Вс)",l:"base",d:"Что: креатин моногидрат 5 г.\nЗачем: сила, объём, когнитивный бонус.\nКак: в тренировки — после тренировки; в отдых — утром здесь. Время не критично.\nНюанс: пей воду."},
+{s:"Завтрак",t:"09:30",x:"Зелёный чай с розмарином, имбирём, мятой, цедрой, лимоном (через трубочку)",l:"base",d:"Что: антиоксидантный чай-микс.\nЗачем: EGCG, полифенолы, бодрость без резкого пика.\nНюанс: через трубочку; не запивай им минералы (танины связывают цинк/железо) — разноси на 30+ мин."},
+{s:"Завтрак",t:"09:35",x:"Речевая разминка 5 мин: скороговорки, «Лигурия»",l:"recovery",d:"Что: артикуляционная гимнастика.\nЗачем: чёткость дикции, контроль темпа, уверенность.\nНюанс: начинай медленно."},
+{s:"Завтрак",t:"09:30–09:45",x:"Прогулка 10–15 мин после завтрака",l:"recovery",d:"Что: ходьба после еды.\nЗачем: сглаживает пик глюкозы, NEAT, пищеварение.\nНюанс: спокойный шаг, не бег."},
+{s:"Завтрак",t:"10:30",x:"💊 Расторопша (силимарин) 200 мг",l:"base",d:"Что: силимарин.\nЗачем: поддержка печени → метаболизм эстрогенов/гормонов.\nНюанс: вторая доза в 15:00."},
+{s:"День",t:"11:00",x:"Перекус: 2 апельсина или 3 мандарина + 1 ст.л. тыквенных семечек + белок (творог / греческий йогурт / 2 яйца)",l:"base",c:1,d:"Что: цитрус + семечки + белок.\nЗачем: цитрус = нарингенин/гесперетин — ингибируют ароматазу in vivo (РЕАЛЬНЫЙ рычаг); семечки = цинк/магний; белок добивает лейцин-порог.\n⛔ Виноград «блокатором» НЕ считать (ресвератрол = фитоэстроген)."},
+{s:"День",t:"12:30",x:"Псиллиум 1–2 ч.л. на 300 мл воды за 15 мин до обеда",l:"base",d:"Что: растворимая клетчатка.\nЗачем: сытость, ровная гликемия, микробиом, связывание желчных кислот.\nНюанс: много воды; разноси от добавок на 1–2 ч."},
+{s:"День",t:"13:00",x:"Салат «Абсолют»: капуста 150–200 г + руккола, огурец, петрушка 50–60 г, гранат 100 г, маслины, кешью+миндаль, тыкв. семечки + 1 ст.л. оливкового масла",l:"core",c:1,d:"Что: большой овощной салат с орехами/семечками и оливковым маслом.\nЗачем: капуста = крестоцветное (I3C/DIM) — ежедневный рычаг контроля эстрогенов; орехи/семечки = цинк/магний; оливковое масло = усвоение жирорастворимых + олеокантал.\nНюанс: это ЯДРО — не пропускай."},
+{s:"День",t:"13:00",x:"Белок 150–200 г (курица/рыба/тофу) + 20–30 г пармезана",l:"base",d:"Что: основной белковый приём.\nЗачем: 150–200 г = ~3–3.5 г лейцина → порог пробит с запасом.\nНюанс: главный «мышечный» приём — не режь в дефиците."},
+{s:"День",t:"13:00",x:"Опция: 50–100 г охлаждённого картофеля/риса (резистентный крахмал → Akkermansia)",l:"absolute",d:"Что: крахмал сваренный и ОХЛАЖДЁННЫЙ.\nЗачем: резистентный крахмал кормит полезные бактерии, ровная гликемия.\nНюанс: именно охлаждённый."},
+{s:"День",t:"13:00",x:"200 мл дегазированного «Нарзана» / «Славяновской»",l:"base",d:"Что: минеральная вода без газа.\nЗачем: магний/кальций/сульфаты — электролиты.\nНюанс: при камнях/высоком натрии — смотри состав."},
+{s:"День",t:"13:15",x:"💊 Рыбий жир 5 капс. (~2.7 г EPA+DHA) + лютеин 10 мг + зеаксантин 2 мг",l:"core",c:1,d:"Что: омега-3 + глазные каротиноиды, с обедом.\nЗачем: EPA+DHA — воспаление/кожа/мозг/мембраны; лютеин/зеаксантин — защита глаз (это и есть «eye health» без риска накопления вит A).\nНюанс: 2.7 г — терапевтическая доза. Храни в холоде."},
+{s:"День",t:"14:00–14:15",x:"Прогулка 10–15 мин после обеда",l:"recovery",d:"Что: ходьба после еды.\nЗачем: гликемия, пищеварение, NEAT, разгрузка глаз/осанки."},
+{s:"День",t:"15:00",x:"💊 Расторопша (силимарин) 200 мг",l:"base",d:"Что: вторая доза силимарина.\nЗачем: ровная поддержка печени в течение дня."},
+{s:"День",t:"15:30",x:"Полдник: зелёный чай с имбирём + горсть ягод (опция: тёмный шоколад 85%+ 20–30 г)",l:"base",d:"Что: лёгкий полдник-антиоксидант.\nЗачем: флаванолы/полифенолы — сосуды, NO, настроение.\nНюанс: чувствителен к кофеину? после 14:00 — декаф/вода/ягоды без чая."},
+{s:"День",t:"день",x:"Мьюинг: проверка каждые 2 часа",l:"base",d:"Что: напоминание вернуть язык к нёбу.\nЗачем: паттерн сбивается при разговоре; проверки закрепляют привычку.\nНюанс: тихий напоминатель первые недели."},
+{s:"День",t:"день",x:"Жвачка без сахара (мастика) 20–30 мин",l:"absolute",d:"Что: жевание мастики без сахара.\nЗачем: тонус жевательных, носовое дыхание, ↓тяга «пожевать».\nНюанс: не часами — перегруз ВНЧС."},
+{s:"День",t:"день",x:"Ходьба 8 000–10 000 шагов суммарно",l:"core",c:1,d:"Что: суммарная дневная активность.\nЗачем: висцеральный жир, смертность, дофамин, гликемия.\nНюанс: НЕ вместо тренировки, а поверх."},
+{s:"День",t:"день",x:"Гидратация 2.7–3.5 л/день (30–40 мл/кг)",l:"base",d:"Что: вода суммарно.\nЗачем: метаболизм, кожа, работа добавок.\nНюанс: ориентир — цвет мочи; равномерно, не залпом."},
+{s:"День",t:"день",x:"Нет фоновым сериалам; телефон в другую комнату; скука = ок (NSDR / прогулка / созерцание)",l:"core",c:1,d:"Что: убрать фоновый контент и телефон из поля зрения.\nЗачем: фон крадёт рабочую память и дофамин; телефон в комнате снижает ресурс даже выключенный. Скука = триггер креативности.\nНюанс: один из главных рычагов «ясной головы»."},
+{s:"День",t:"каждый час",x:"Постуральная перезагрузка: вис 30 сек + разгибание грудного 15 сек + дыхание животом 15 сек",l:"recovery",d:"Что: мини-блок осанки каждый час сидения.\nЗачем: вис декомпрессирует, разгибание снимает сутулость, диафрагма — парасимпатика.\nНюанс: 1 мин/час = страховка от текстовой шеи."},
+{s:"День",t:"каждые 90 мин",x:"Глазная гимнастика + 90 сек темноты и тишины",l:"recovery",d:"Что: разгрузка глаз + сенсорный микро-отдых.\nЗачем: снимает спазм аккомодации, даёт нервной системе тишину.\nНюанс: 20-20-20 + ладони на глаза 90 сек."},
+{s:"День",t:"опция",x:"10-минутный NSDR с бинауральными ритмами 40 Гц",l:"absolute",d:"Что: non-sleep deep rest + гамма-ритмы.\nЗачем: восстановление без сна, ↓кортизол, поддержка памяти.\nНюанс: днём вместо кофеина во второй половине — не ломает сон."},
+{s:"Тренировка",t:"17:00",x:"💊 ALCAR 500 мг + Родиола 200–300 мг (ТОЛЬКО в дни EMS)",l:"base",d:"Что: предтренировочный стек для EMS.\nЗачем: ALCAR — митохондрии; родиола — ↓утомление и кортизол-ответ.\nНюанс: только в EMS; суммарно ALCAR = 1000 мг/день."},
+{s:"Тренировка",t:"17:00 опция",x:"💊 Цитруллин малат 6 г за 30 мин до тренировки",l:"absolute",d:"Что: предшественник NO.\nЗачем: памп, кровоток, выносливость, ↓болезненность после.\nНюанс: именно цитруллин, не аргинин; 6–8 г."},
+{s:"Тренировка",t:"17:55",x:"Проверка HRV: 🟢 план / 🟡 мобильность / 🔴 отдых",l:"absolute",d:"Что: авторегуляция по вариабельности сердечного ритма.\nЗачем: 🟢 — по плану; 🟡 — мобильность; 🔴 — отдых, иначе копишь перетренированность (↓T, ↑кортизол).\nНюанс: смотри 7-дневный тренд."},
+{s:"Тренировка",t:"18:00",x:"Тренировка по программе (EMS Пн/Ср/Пт · «Ханма» Вт · «Бэтмен» Чт · БЖЖ/круговая Сб)",l:"core",c:1,d:"Что: силовая/EMS/борьба по расписанию.\nЗачем: главный стимул для мышц/T/чувствительности к инсулину/костей.\nНюанс: техника прежде веса; разминка RAMP и заминка обязательны."},
+{s:"Тренировка",t:"после",x:"«Прогулка Бэтмена» 5 мин + заминка/растяжка",l:"recovery",d:"Что: медленная ходьба + растяжка после тренировки.\nЗачем: плавный переход в парасимпатику, отток метаболитов, мобильность."},
+{s:"Тренировка",t:"19:00",x:"💊 Сывороточный протеин 25–30 г порошка (~24–27 г белка, лейцин-пик MPS) + креатин 5 г (Пн–Сб)",l:"base",d:"Что: быстрый белок + креатин после тренировки.\nЗачем: whey даёт быстрый лейцин-пик → максимум синтеза в окно после нагрузки.\nНюанс: в тренировки цель 170–180 г белка суммарно."},
+{s:"Тренировка",t:"19:05",x:"Душ ТЁПЛЫЙ 36–38°C через фильтр Sonaki (витамин C)",l:"base",d:"Что: тёплый душ через фильтр с витамином C.\nЗачем: фильтр убирает хлор/хлорамины (Москва); тёплая вода — восстановление.\n⛔ НЕ холодный после силовой — blunt гипертрофию.\nНюанс: картридж Sonaki — проверка каждые 6 нед."},
+{s:"Вечер · уход",t:"19:10",x:"Умывание Bioderma DS+ (или мицеллярка Sensibio H2O в ретиноидные вечера / в 🔴 как основное)",l:"base",d:"Что: вечернее очищение.\nКак: DS+ смывает SPF/себум; в ретиноидные вечера, если сушит — мицеллярка.\n🔴 В обострении: мицеллярка или вода — основное.\nНюанс: промокни, не три."},
+{s:"Вечер · уход",t:"19:12",x:"[СПОКОЙНЫЙ ВЕЧЕР, кожа спокойна] Тоник Dr.Ogé вербена — распылить, прижать (не тереть)",l:"base",fire:1,d:"Что: успокаивающий тоник (грязь+ромашка+шалфей+пантенол+эфирка вербены).\nКак: только в вечера БЕЗ вит.С/кислот (водный тоник буферизует pH).\n🔴 В обострении: СТОП — эфирка щиплет.\nНюанс: при жжении — пропустить."},
+{s:"Вечер · уход",t:"19:15",x:"mixsoon Bean Essence (успокаивающий слой — можно ВСЕГДА, даже после актива)",l:"base",fire:1,d:"Что: водный успокаивающий слой.\nЗачем: противовоспалительное + увлажнение; не конфликтует ни с чем — клади даже в 🔴 (если не щиплет).\nНюанс: это «водяное» успокоение, НЕ липидный барьер — после нужен крем/Cicaplast."},
+{s:"Вечер · уход",t:"19:20",x:"ОДИН актив на выбор: ретиноид ИЛИ Effaclar ИЛИ точечно болтушка (дёготь на себорею / кислотная на воспаления — НЕ обе)",l:"base",fire:1,d:"Что: один активный слой за вечер.\n⛔ ЖЕЛЕЗНО: ретиноид+кислоты / кислоты+дёготь / ретиноид+дёготь в один вечер = ожог барьера.\nРетиноид — горошина по схеме; Effaclar — встряхнуть 3–4 капли в вечера без ретиноида; болтушки — точечно.\n🔴 В обострении: ВСЕ активы СТОП на 7–14 дней.\nНюанс: спокойных вечеров больше, чем активных (4/3)."},
+{s:"Вечер · уход",t:"19:20",x:"ПАУЗА 20 мин — поставить овощи на пар",l:"base",d:"Что: пауза между активом и закрытием + готовка.\nЗачем: актив впитывается; habit stacking — уход привязан к рутине готовки."},
+{s:"Вечер · уход",t:"19:40",x:"Закрытие: LRP Cicaplast Baume B5+",l:"base",c:1,fire:1,d:"Что: барьерный крем (пантенол+мадекассозид+цинк).\nОбычный режим: последним слоем после актива.\n🔴 В обострении: ОСНОВА — толстым слоем 2–3×/день на очаги.\nЗачем: без него 4 актива сломают барьер за 3–4 нед → парадоксальный себум.\nНюанс: плотноват на утро — утром mixsoon+SPF, Cicaplast на вечер."},
+{s:"Вечер · уход",t:"19:45",x:"Ужин: рыба/мясо 150 г или 2 яйца + овощи на пару + капуста (тушёная/квашеная) + пармезан",l:"base",d:"Что: белковый ужин + овощи + крестоцветное.\nЗачем: 150 г = ~2.5–3 г лейцина; капуста — доза I3C/DIM; квашеная — пробиотики.\nНюанс: стоп-еда в 20:30."},
+{s:"Вечер · уход",t:"19:45",x:"Ферментированный продукт: 3–4 ст.л. квашеной капусты или 100 мл кефира",l:"recovery",d:"Что: порция ферментации.\nЗачем: микробиом → оси «кишечник–кожа» и «кишечник–мозг», иммунитет.\nНюанс: непастеризованное — живые культуры."},
+{s:"Вечер · уход",t:"20:30",x:"Стоп-еда. Вода или ромашковый чай. Прогулка 10–15 мин",l:"base",d:"Что: окно еды закрыто + прогулка.\nЗачем: пищеварение до сна (лучше сон/GH); прогулка — гликемия и парасимпатика."},
+{s:"Вечер · уход",t:"21:00",x:"Dual n-back 15 мин (приложение Brain N-Back)",l:"absolute",d:"Что: тренировка рабочей памяти.\nЗачем: одна из немногих задач с переносом на рабочую память/контроль.\nНюанс: должно быть ТРУДНО — иначе нет адаптации."},
+{s:"Вечер · уход",t:"21:15",x:"Надеть красные очки (блокировка синего/зелёного)",l:"absolute",d:"Что: очки, режущие синий/зелёный спектр.\nЗачем: синий свет вечером подавляет мелатонин → хуже сон/гормоны.\nНюанс: за 1.5–2 ч до сна + приглуши свет в доме."},
+{s:"Ритуал перед сном",t:"—",x:"Сон 7–9 ч в темноте и прохладе 18°C (пик GH и тестостерона)",l:"core",c:1,d:"Что: продолжительность + среда сна.\nЗачем: пик GH и T — в глубоком сне; недосып роняет T, растит кортизол, ломает кожу/дофамин. Фундамент всего.\nНюанс: 18°C, темнота, тишина; регулярность отбоя."},
+{s:"Ритуал перед сном",t:"22:00",x:"Уход за волосами: тоник Likato Rosemary по проборам → втирание/массаж скальпа 4 мин",l:"base",d:"Что: водный тоник с розмарином + массаж.\nКак: из носика по проборам на КОЖУ → втирать 4 мин (закрывает пункт «массаж скальпа»).\nЗачем: розмарин в РКИ (Panahi 2015) сопоставим с миноксидилом 2% за 6 мес; плюс ниацинамид/EGCG/пептиды. Водный — не кормит Malassezia.\nНюанс: ЗАМЕНЯЕТ лосьон «пептиды/EGCG» — не дублируй. Масло на скальп НЕ наносить."},
+{s:"Ритуал перед сном",t:"22:00",x:"Кепка LLLT 10–20 мин",l:"absolute",d:"Что: красный свет ~650 нм на скальп.\nЗачем: стимуляция митохондрий фолликулов → ↓выпадение, утолщение (результат не раньше 3–4 мес).\nНюанс: регулярно; совместимо с тоником."},
+{s:"Ритуал перед сном",t:"22:00",x:"Топический мелатонин 0.1–0.5% точечно (опция, если есть и не масляный на скальп)",l:"absolute",d:"Что: мелатонин наружно на скальп.\nЗачем: антиоксидант для фолликулов (уровень 2–3).\nНюанс: только не масляная форма (масло на себорее = кормёжка грибка)."},
+{s:"Ритуал перед сном",t:"22:00",x:"Дыхание 4-7-8 (3–5 циклов)",l:"recovery",d:"Что: вдох 4 — задержка 7 — выдох 8.\nЗачем: форсированная парасимпатика, сигнал «ко сну».\nНюанс: выдох длиннее вдоха — ключ."},
+{s:"Ритуал перед сном",t:"22:25",x:"Вечерняя медитация осознанности 5 мин",l:"recovery",d:"Что: 5 мин наблюдения/сканирования тела.\nЗачем: ↓руминация, которая ломает засыпание; перевод в парасимпатику."},
+{s:"Ритуал перед сном",t:"22:30",x:"«Детективная память» 3–5 мин + толерантность к CO2 (задержка × 5–10)",l:"absolute",d:"Что: обратное восстановление событий дня + задержки дыхания.\nЗачем: тренировка эпизодической памяти + толерантность к CO2/вагусный тонус.\nНюанс: с конца к началу; задержки без фанатизма лёжа."},
+{s:"Ритуал перед сном",t:"22:50",x:"Акупрессурный коврик 10 мин + поза «ноги на возвышении»",l:"recovery",d:"Что: коврик с шипами + ноги выше сердца.\nЗачем: коврик — эндорфины/расслабление; ноги вверх — венозный отток, парасимпатика.\nНюанс: тонкая футболка первые разы."},
+{s:"Ритуал перед сном",t:"23:00",x:"Снять очки, надеть маску блэкаут",l:"base",d:"Что: полная темнота для сна.\nЗачем: даже слабый свет подавляет мелатонин.\nНюанс: маска не должна давить на глаза."},
+{s:"Ритуал перед сном",t:"23:00",x:"Тейпирование рта Micropore + назальный расширитель",l:"absolute",d:"Что: полоска на губы + расширитель носовых ходов.\nЗачем: носовое дыхание во сне → NO, качество сна, апноэ-профилактика.\nНюанс: если нос не дышит — сначала разберись с заложенностью."},
+{s:"Ритуал перед сном",t:"23:00",x:"💊 Магний глицинат 400 мг + Цинк 30 мг + Медь 2 мг",l:"core",c:1,d:"Что: ночной минеральный стек.\nЗачем: магний глицинат — сон; цинк — T/иммунитет/кожа; медь — баланс к цинку.\n⛔ В дни с устрицами/печенью — цинк+медь пропустить.\nНюанс: магний именно глицинат/треонат, не оксид."},
+{s:"Ритуал перед сном",t:"23:00",x:"💊 Фосфатидилсерин 300–600 мг",l:"base",d:"Что: фосфолипид для мембран/кортизола.\nЗачем: ↓кортизол-ответ, поддержка памяти/сна.\nНюанс: рабочая доза 300 мг; 600 — без доп. пользы."},
+{s:"Ритуал перед сном",t:"23:00",x:"💊 Коллаген 15 г + Витамин C 250 мг + Глицин 3 г",l:"base",d:"Что: ночной стек для соединительной ткани и сна.\nЗачем: коллаген + вит C (кофактор) — кожа/суставы; глицин — засыпание.\n⚠️ Вит C ЗДЕСЬ = добавка-кофактор, НЕ сыворотка — в 🔴 его НЕ отменяют.\n⛔ Коллаген НЕ в мышечный белок (мало лейцина)."},
+{s:"Ритуал перед сном",t:"23:05",x:"Среда: 18°C, влажность 50%, одеяло 9 кг, светодиоды заклеены, Wi-Fi off, авиарежим",l:"base",d:"Что: финальная проверка спальни.\nЗачем: прохлада = глубокий сон; утяжелённое одеяло = окситоцин/↓тревога; ноль света-помех; Wi-Fi off = меньше соблазна.\nНюанс: влажность 40–60%."},
+{s:"Ритуал перед сном",t:"23:05",x:"Шёлковая наволочка + CO2-монитор (>800 ppm → проветрить)",l:"absolute",d:"Что: шёлк под голову + контроль CO2.\nЗачем: шёлк — меньше трения/заломов; CO2>800 ppm = хуже сон утром.\nНюанс: шёлк не впитывает кремы, как хлопок."},
+{s:"Ритуал перед сном",t:"23:30",x:"Отбой 💤",l:"base",d:"Что: фиксированное время отбоя.\nЗачем: регулярность отбоя — сильнейший предиктор качества сна.\nНюанс: в выходные тот же отбой ±30 мин."},
+{s:"Зубы",t:"утро+вечер",x:"Ирригатор/нить → чистка 2 мин (гидроксиапатит, President Four Calcium) → скребок для языка",l:"base",d:"Что: полная гигиена полости рта.\nЗачем: ирригатор/нить — межзубные пространства; гидроксиапатит — реминерализация; скребок — налёт/запах. Полость рта — ворота системного воспаления.\nНюанс: нить/ирригатор ДО щётки."},
+{s:"Зубы",t:"утро+вечер",x:"Сплюнуть, НЕ полоскать 30 мин (не есть/пить 30 мин)",l:"base",d:"Что: не смывать пасту водой.\nЗачем: гидроксиапатит/фтор должны остаться на эмали.\nНюанс: просто сплюнь; 30 мин не есть/пить."},
+{s:"Вода, экология и быт",t:"постоянно",x:"Фильтр душа Sonaki (лейка SVH + картридж VCF-03, витамин C); проверка картриджа каждые 6 нед (порошок→гель = менять)",l:"base",p:1,d:"Что: насадка-фильтр с витамином C.\nЗачем: витамин C нейтрализует хлор И хлорамины (Москва) + подкисляет воду до pH 5–6. Для нового дома KDF не критичен.\nНюанс: порошок→гель = менять; проверка каждые 6 нед."},
+{s:"Вода, экология и быт",t:"постоянно",x:"Фильтр питьевой воды (обратный осмос + минерализатор)",l:"base",p:1,d:"Что: осмос + минерализатор.\nЗачем: чистая вода без эндокринных дизрапторов + нужные минералы.\nНюанс: без минерализатора осмос даёт «пустую» воду."},
+{s:"Вода, экология и быт",t:"постоянно",x:"Еда в стекле/нержавейке; НЕ греть в пластике",l:"absolute",p:1,d:"Что: хранение/нагрев не в пластике.\nЗачем: пластик + нагрев = миграция BPA/фталатов = ксеноэстрогены.\nНюанс: даже «BPA-free» может содержать заменители — стекло/нержавейка надёжнее."},
+{s:"Вода, экология и быт",t:"постоянно",x:"Овощи/фрукты мыть с содой; косметика без парабенов/фталатов; сковородки чугун/керамика",l:"absolute",p:1,d:"Что: снижение бытовой химической нагрузки.\nЗачем: сода снимает пестициды; парабены/фталаты = дизрапторы; повреждённый антипригар = PFAS.\nНюанс: сода 1 ч.л./500 мл, 15 мин."},
+{s:"Вода, экология и быт",t:"постоянно",x:"Чеки (термобумага) не трогать, мыть руки",l:"absolute",p:1,d:"Что: избегать контакта с термобумагой.\nЗачем: термобумага покрыта бисфенолами — всасываются через кожу.\nНюанс: электронные чеки; если бумажный — не мни, мой руки."},
+{s:"Вода, экология и быт",t:"постоянно",x:"Посуда: силиконовая/целлюлозная губка (сушить на воздухе, менять раз в 2–3 нед) + эко-средство без отдушек + перчатки; меламиновую/стальную — только точечно не на пищевом",l:"base",p:1,d:"Что: гигиеничная мойка.\nЗачем: поролон — рассадник бактерий; силикон/целлюлоза сохнут быстрее. Эко-средство = меньше фталатов. Перчатки = целая кожа рук.\nНюанс: главное — СУХОСТЬ. Меламин/сталь — НЕ на пищевом и антипригаре."},
+{s:"Сауна",t:"Вт/Чт/Сб",x:"80–100°C 15–20 мин → холод на стопы 30 сек → 2-й заход 10–15 мин",l:"recovery",fire:1,d:"Что: парная + краткий холод + повтор.\nЗачем: heat-shock proteins, GH-ответ, сердечно-сосудистая польза, восстановление.\n⛔ НЕ в дни EMS. 🔴 В обострении кожи: осторожно/пропустить (тепло = краснота при розацеа-подобных реакциях).\nНюанс: гидратация до/после."},
+{s:"Сауна",t:"после",x:"После: 500 мл воды + щепотка соли → 10 мин → протеин",l:"base",d:"Что: восполнение потерь после парной.\nЗачем: вода+соль — электролиты; протеин — восстановление.\nНюанс: не ледяное залпом."},
+{s:"Сауна",t:"—",x:"Не позже чем за 3 ч до сна",l:"base",d:"Что: тайминг сауны.\nЗачем: сауна бодрит; близко ко сну = хуже засыпание. За 3+ ч тело остынет — падение температуры помогает сну."},
+{s:"Воскресенье",t:"—",x:"Zone 2 кардио 30–45 мин (пульс 120–140)",l:"recovery",d:"Что: низкоинтенсивное кардио (можно говорить, не петь).\nЗачем: митохондриальная база, жировое окисление, сердце.\nНюанс: «разговорный тест»."},
+{s:"Воскресенье",t:"—",x:"Прогулка босиком + детокс от гаджетов + пианино/социум",l:"recovery",d:"Что: восстановительный день для тела и дофамина.\nЗачем: босиком — проприоцепция; детокс — дофаминовый сброс; пианино/социум — когнитивный резерв и окситоцин."},
+{s:"Воскресенье",t:"—",x:"В дни отдыха: креатин 5 г — утром с завтраком; 17:00 — без ALCAR и родиолы",l:"base",d:"Что: режим добавок в день без тренировки.\nЗачем: креатин — накопительно, пьём утром; ALCAR/родиолу убираем (привязаны к EMS)."},
+{s:"Еженедельно / периодически",t:"1×/нед",x:"Замер веса утром натощак",l:"base",p:1,d:"Что: взвешивание в одинаковых условиях.\nЗачем: тренд веса + темп потери (~0.5%/нед — оптимум).\nНюанс: смотри среднее за неделю."},
+{s:"Еженедельно / периодически",t:"ежедневно",x:"HRV-тренд (7 дн) + настроение/энергия/либидо (1–10) в трекер",l:"recovery",p:1,d:"Что: ежедневный трекинг восстановления и самочувствия.\nЗачем: HRV — маркер перетренированности; 1–10 — ранний сигнал перегруза/падения либидо.\nНюанс: данные бесполезны без действия."},
+{s:"Еженедельно / периодически",t:"ежедневно",x:"Калории 2400–2600 ккал; белок 150–180 г полноценного (дни тренировок 170–180); 3–5 приёмов по 30–45 г (лейцин-порог)",l:"core",c:1,p:1,d:"Что: рамки питания.\nЗачем: дефицит 300–500 ккал = потеря жира без потери мышц; белок 150–180 г = удержание мышц; 30–45 г на приём = лейцин-порог 2.5–3 г каждый раз.\nНюанс: коллаген в мышечный белок НЕ входит; темп не быстрее 0.5–1%/нед."},
+{s:"Еженедельно / периодически",t:"1×/2 нед",x:"Обхват талии",l:"recovery",p:1,d:"Что: замер талии.\nЗачем: висцеральный жир лучше виден по талии, чем по весу.\nНюанс: на уровне пупка, выдох."},
+{s:"Еженедельно / периодически",t:"1×/мес",x:"Фото (3 ракурса, один свет) + замеры грудь/руки/бёдра",l:"recovery",p:1,d:"Что: прогресс-фото и замеры раз в месяц.\nЗачем: зеркало врёт ежедневно; фото в одном свете — честная картина.\nНюанс: мерь СЕБЯ собой, не лентой."},
+{s:"Еженедельно / периодически",t:"Вс 15 мин",x:"Еженедельный обзор 15 мин (что выполнено / что нет / корректировка)",l:"recovery",p:1,d:"Что: короткий воскресный аудит.\nЗачем: обратная связь превращает список в систему.\nНюанс: без самобичевания — данные, не приговор."},
+{s:"Еженедельно / периодически",t:"неделя",x:"Социальная активность: 2–3 живых взаимодействия/нед",l:"recovery",p:1,d:"Что: живое общение вне экранов.\nЗачем: соц. связи — предиктор долголетия и псих. здоровья; окситоцин, буфер стресса."},
+{s:"Еженедельно / периодически",t:"1×/3 мес",x:"Ревизия сроков косметики (checkfresh + PAO + запах)",l:"base",p:1,d:"Что: проверка годности всей косметики.\nЗачем: просроченная косметика = бактериальное обсеменение + дерматит на пробитом барьере.\nНюанс: checkfresh + PAO + запах; просроченное — в мусорку."},
+{s:"Еженедельно / периодически",t:"1×/6 мес",x:"Анализы крови (полный список)",l:"recovery",p:1,d:"Что: лабораторный контроль раз в полгода.\nЗачем: T общий/свободный/SHBG/эстрадиол, 25(OH)D, липиды, глюкоза/HbA1c, печень, щитовидная, CRP, цинк/ферритин.\nНюанс: данные корректируют дозы добавок."},
+{s:"Еженедельно / периодически",t:"каждые 12 нед",x:"Тестирование максимумов + тест Купера",l:"absolute",p:1,d:"Что: силовые максимумы + 12-минутный беговой тест.\nЗачем: объективный прогресс силы и VO2max.\nНюанс: раз в 12 нед, не чаще."},
+{s:"Еженедельно / периодически",t:"каждые 6 нед",x:"Разгрузочная неделя (калории +200, добавки −50%, тренировки −40%, сон +30 мин)",l:"recovery",p:1,d:"Что: deload каждые 6 недель.\nЗачем: снятие накопленной усталости, восстановление чувствительности/гормонов/ЦНС.\nНюанс: это часть прогресса, не лень."},
+{s:"Еженедельно / периодически",t:"2×/год",x:"Стоматолог (чистка + осмотр)",l:"base",p:1,d:"Что: профгигиена и осмотр дважды в год.\nЗачем: пародонтит = хроническое системное воспаление.\nНюанс: даже если «ничего не болит»."},
+{s:"Еженедельно / периодически",t:"1 раз",x:"Генетическое тестирование (Genotek / Atlas / 23andMe)",l:"absolute",p:1,d:"Что: ДНК-тест один раз.\nЗачем: риск АГА (AR/EDA2R), тип волокон (ACTN3), метаболизм кофеина/витаминов.\nНюанс: один раз в жизни; интерпретируй трезво."},
+{s:"Еженедельно / периодически",t:"2×/год",x:"Сезонность: зима D3↑/калории↑/сон↑; лето D3↓/вода↑/SPF строго",l:"absolute",p:1,d:"Что: подстройка под сезон.\nЗачем: зимой нет солнца — D3 выше, калории/сон чуть выше; летом — D3 ниже, гидратация/SPF строже."},
+{s:"Еженедельно / периодически",t:"ближайшее",x:"Дерматолог с тюбиком Белосалика + описанием триггеров (стресс/всплеск → «змейка»)",l:"base",p:1,d:"Что: очный визит с данными.\nЗачем: «краснеет и слезает пластами, гасится сильным ГКС, триггер — стресс/всплеск» = хронический воспалительный дерматоз. Врач даст ПРЕВЕНТИВНУЮ нестероидную схему (такролимус/пимекролимус), чтобы обострений почти не было.\nНюанс: покажи всю полку."}
+];
+
+const MIN=[
+ {x:"Сон 7+ ч",n:"Пик GH/T, восстановление.",d:"В болезни/срыве сон — приоритет №1. Без сна не работает ни одна добавка и тренировка."},
+ {x:"Белок 150 г (любой источник)",n:"Мышцы, гормоны, сытость.",d:"В минимум-режиме не важно распределение — просто добери 150 г любым способом. Сохранит мышцы в яме."},
+ {x:"Вода 2.5 л",n:"Гидратация, метаболизм.",d:"Равномерно в течение дня. Обезвоживание = головная боль, усталость, ложный голод."},
+ {x:"💊 Магний 400 мг + Цинк 30 мг + Медь 2 мг (на ночь)",n:"Сон + тестостерон + иммунитет.",d:"Самый «дешёвый» по усилиям стек с максимальным эффектом на сон и гормоны. Оставь хотя бы его."},
+ {x:"Прогулка 15 мин (любая)",n:"NEAT, кровоток, настроение.",d:"Даже 15 мин на воздухе дают свет/движение/дофамин. Минимум, который держит «в игре»."}
+];
+
+const RULES=[
+ {t:"<b>Минимум &gt; ноль.</b> 5 пунктов лучше, чем 0 из 100."},
+ {t:"<b>Правило 2 дней:</b> никогда не пропускать 2 дня подряд."},
+ {t:"<b>80/20:</b> ЯДРО даёт 80% эффекта — не гнаться за 100%."},
+ {t:"<b>Habit stacking:</b> 8 якорей, а не 100 пунктов в голове."},
+ {t:"<b>Один актив за вечер.</b> Спокойных вечеров больше, чем активных (4 / 3)."},
+ {t:"<b>Слушай кожу как прибор:</b> жжение/стянутость/покраснение = режим 🔴, стоп активы."},
+ {t:"<b>Протокол 90 секунд</b> при стрессе: 90 сек дыхание → 5 мин прогулка → 30 сек холод на лицо → решение."},
+ {t:"<b>Не добавляй новое,</b> пока текущее не выполняется на 80%+."},
+ {t:"<b>Мерь себя собой, не лентой.</b> Фото/замеры/силовые в трекере — единственное честное мерило."},
+ {t:"<b>Стоп-фраза:</b> «Абсолют не торгуется.» → 90 сек пауза → замена. Сомневаешься — «это меня строит или предаёт?»"}
+];
+
+const EX=[
+ {t:"Solgar Vitamin A 1500 мкг ежедневно",r:"При твоём рационе + топическом ретиноиде = риск без пользы (печень/кости) + антагонизм с D3+K2. Преформированный ретинол накапливается; дефицита нет. Отложить/отдать."},
+ {t:"Новые кислоты / ретиноиды / пилинги / «бустеры»",r:"Переизбыток отшелушивания. Каждый новый актив = шаг к сломанному барьеру. У тебя 4 отшелушивающих — с головой."},
+ {t:"Отдельная ниацинамид-сыворотка",r:"Ниацинамид уже из SPF Anti-Imperfections (утро) и Effaclar/CeraVe. Не плодить слои."},
+ {t:"Ещё тоники / эссенции",r:"Dr.Ogé + mixsoon закрывают роль с запасом."},
+ {t:"Скрабы / щётки / жёсткие пилинг-пады",r:"Механика поверх 4 химических активов = раздражение и пробитый барьер."},
+ {t:"Совмещать в один вечер: ретиноид+кислоты / кислоты+дёготь / ретиноид+дёготь",r:"Двойное отшелушивание = ожог барьера. Один актив = один вечер."},
+ {t:"Гуаша / вит.С в утро после кислотного вечера",r:"Механика + кислоты и кислота + кислота = раздражение на пробитом барьере."},
+ {t:"Холодный душ сразу после силовой",r:"Blunt гипертрофию (Roberts 2015). После силовой — тёплый душ."},
+ {t:"Виноград / ресвератрол / соя / трибулус / мака / тонгкат / хризин / куркумин как «блокаторы ароматазы»",r:"Ресвератрол и соя = фитоэстрогены; трибулус/мака/тонгкат не работают через ароматазу; хризин/куркумин — биодоступность <5%. Маркетинг > наука."},
+ {t:"Цинк-добавка = «ингибитор ароматазы»",r:"Физиологические концентрации ниже IC₅₀ in vitro. Цинк полезен для T, но не как ИА."},
+ {t:"Фоновые сериалы / скролл / телефон на столе во время работы",r:"Крадут рабочую память и дофамин, ломают сон. Скука = триггер креативности."},
+ {t:"Греть еду в пластике / пить из дешёвого пластика",r:"Ксеноэстрогены (BPA/фталаты) имитируют эстроген и давят тестостерон."},
+ {t:"Полоскать рот водой сразу после чистки",r:"Смывает гидроксиапатит/фтор — нет реминерализации. Сплюнуть и 30 мин не полоскать."},
+ {t:"Просроченная косметика на лицо (особенно вокруг активных вечеров)",r:"Просроченный консервант в натуральной формуле = бактериальное обсеменение + дерматит на пробитом барьере."},
+ {t:"Тоник Dr.Ogé вербена утром перед вит.С",r:"Водный тоник буферизует pH и снижает эффективность кислой сыворотки. Тоник — только в спокойные вечера."},
+ {t:"Любое масло (pre-poo / «комбо») на себорейный скальп",r:"Кормит Malassezia → перхоть/зуд/выпадение. На коротких волосах pre-poo не делать вообще."},
+ {t:"Бальзам/кондиционер с тяжёлыми маслами/силиконами на тонкие волосы у корней",r:"Убивает объём. Любое смываемое/несмываемое на себорейный скальп — кормит грибок. Средства с MCI/MI при реактивной коже — аллерген."},
+ {t:"Лить тоник для волос поверх жирного себорейного скальпа / на длину",r:"Водная база не впитается через себум (эффект ≈ 0); длине тоник не нужен. Только по проборам на кожу."},
+ {t:"Горячая сушка волос / долгое хождение с мокрой головой",r:"Горячий фен трескает кутикулу; долгая мокрота = гидральная усталость + рай для Malassezia. Промокни микрофиброй, длину на воздух, скальп быстро холодным феном."},
+ {t:"Засчитывать коллаген в суточную норму мышечного белка",r:"Мало лейцина → MPS не запускает. Коллаген = кожа/суставы, идёт сверху."},
+ {t:"Покупать BCAA/лейцин в добавках при достаточном белке из еды",r:"Маркетинг (Wolfe 2017, ISSN). При нормальном белке добавка не даёт бонуса."},
+ {t:"Агрессивный дефицит (>500–750 ккал) и темп потери >1% веса/нед",r:"Растёт потеря мышц даже при высоком белке. Держи 300–500 ккал и ~0.5%/нед."},
+ {t:"Мазать сильный ГКС (Белосалик) на лицо регулярно / на всё лицо / у глаз / под окклюзию / поверх активов",r:"Атрофия, сосудистая сетка, периоральный дерматит, зависимость и рикошет. Пожарная команда на ≤3–5 дней точечно, не уход. Бросать резко после долгого курса — рикошет."}
+];
+
+/* ---------- STATE ---------- */
+const $=s=>document.querySelector(s);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const isSunday=()=>new Date().getDay()===0;
+let mode="normal", tab="do", lvl="all", search="";
+let daily=JSON.parse(localStorage.getItem("abs_d_"+today())||"{}");
+let persist=JSON.parse(localStorage.getItem("abs_p")||"{}");
+let history=JSON.parse(localStorage.getItem("abs_hist")||"{}");
+let sb=null, sbUser=null, sbReady=false, online=navigator.onLine;
+
+function saveDaily(){localStorage.setItem("abs_d_"+today(),JSON.stringify(daily));}
+function savePersist(){localStorage.setItem("abs_p",JSON.stringify(persist));}
+function saveHist(){localStorage.setItem("abs_hist",JSON.stringify(history));}
+Object.keys(localStorage).forEach(k=>{if(k.startsWith("abs_d_")&&k!=="abs_d_"+today())localStorage.removeItem(k);});
+
+const idOf=it=>it.s+"|"+(it.t||"")+"|"+it.x;
+function checked(it){const id=idOf(it);return it.p?!!persist[id]:!!daily[id];}
+
+/* ---------- SUPABASE ---------- */
+function sbCreds(){let u=SUPABASE_URL,k=SUPABASE_KEY;if(!u||!k){const s=JSON.parse(localStorage.getItem("abs_sb_creds")||"null");if(s){u=s.u;k=s.k;}}return {u,k};}
+function initSb(){
+  if(window.__noSDK||!window.supabase||!window.supabase.createClient){setSync("off","нет SDK");return false;}
+  const {u,k}=sbCreds();if(!u||!k){setSync("local","локально");return false;}
+  try{sb=window.supabase.createClient(u,k);sbReady=true;return true;}catch(e){setSync("off","ошибка SDK");return false;}
+}
+function setSync(cls,txt){const b=$("#syncBadge");b.className="sync "+cls;$("#syncTxt").textContent=txt;}
+async function sbSession(){if(!sbReady)return null;try{const {data}=await sb.auth.getSession();return data.session;}catch(e){return null;}}
+async function loadRemote(){
+  if(!sbReady||!sbUser)return;
+  try{
+    const dk=today();
+    const {data}=await sb.from("checklist_progress").select("day_key,item_id,done").eq("user_id",sbUser.id).in("day_key",[dk,"__persist__"]);
+    if(!data)return;let changed=false;
+    data.forEach(r=>{const store=r.day_key==="__persist__"?persist:daily;if(r.done&&!store[r.item_id]){store[r.item_id]=true;changed=true;}});
+    if(changed){saveDaily();savePersist();}
+    setSync(online?"cloud":"local",online?"облако ✓":"оффлайн");
+  }catch(e){setSync("local","локально (ошибка)");}
+}
+async function pushItem(it){
+  const id=idOf(it);const done=it.p?!!persist[id]:!!daily[id];const dk=it.p?"__persist__":today();
+  if(!sbReady||!sbUser||!online)return;
+  try{await sb.from("checklist_progress").upsert({user_id:sbUser.id,day_key:dk,item_id:id,done:done,updated_at:new Date().toISOString()},{onConflict:"user_id,day_key,item_id"});setSync("cloud","облако ✓");}
+  catch(e){setSync("local","локально (оффлайн)");}
+}
+/* мгновенный toggle БЕЗ перерисовки списка → нет мигания */
+function toggleItem(it,el){
+  const id=idOf(it);
+  if(it.p){persist[id]=!persist[id];savePersist();}else{daily[id]=!daily[id];saveDaily();}
+  if(navigator.vibrate)navigator.vibrate(7);
+  if(el)el.closest(".item").classList.toggle("done");
+  pushItem(it);recordHistory();
+  if(mode!=="min"){renderRings();updateProgress();refreshCounts();}
+}
+function refreshCounts(){
+  document.querySelectorAll("#list .sec").forEach(sec=>{
+    const items=sec.querySelectorAll(".item");const done=sec.querySelectorAll(".item.done").length;
+    const cnt=sec.querySelector(".cnt");if(cnt)cnt.textContent=done+"/"+items.length;
+  });
+}
+function recordHistory(){
+  const coreItems=D.filter(it=>it.c&&(!SUNDAY.has(it.s)||isSunday()));
+  const doneCore=coreItems.filter(it=>checked(it)).length;const pct=coreItems.length?doneCore/coreItems.length:0;
+  history[today()]={corePct:pct,done:Object.values(daily).filter(Boolean).length,total:D.length};saveHist();
+}
+function calcStreak(){
+  let streak=0;const d=new Date();
+  for(let i=0;i<400;i++){
+    const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const h=history[k];const isToday=(i===0);
+    if(h&&h.corePct>=0.8){streak++;}
+    else if(isToday){/* сегодня ещё не квалифицирован — не ломаем серию, идём ко вчера */}
+    else break;
+    d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+
+/* ---------- RENDER ---------- */
+function visibleItems(){
+  const q=search.trim().toLowerCase();
+  return D.map((it,i)=>({it,i})).filter(({it})=>{
+    if(SUNDAY.has(it.s)&&!isSunday())return false;
+    if(q&&!((it.x.toLowerCase().includes(q))||((it.n||"").toLowerCase().includes(q))||((it.d||"").toLowerCase().includes(q))))return false;
+    if(lvl==="core")return !!it.c;if(lvl==="all")return true;return it.l===lvl;
+  });
+}
+function renderChips(){
+  const defs=[["core","⚡ Ядро"],["base","База"],["recovery","Восстановление"],["absolute","Абсолют"],["all","Все"]];
+  $("#chips").innerHTML=defs.map(([k,n])=>`<button class="chip ${lvl===k?"on":""}" data-l="${k}">${n}</button>`).join("");
+  $("#chips").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{lvl=c.dataset.l;render();});
+}
+function ringSvg(color,pct){const r=18,circ=2*Math.PI*r,off=circ*(1-pct/100);
+  return `<svg width="44" height="44"><circle cx="22" cy="22" r="${r}" stroke="rgba(255,255,255,.08)" stroke-width="4" fill="none"/><circle cx="22" cy="22" r="${r}" stroke="${color}" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${off}" style="transition:stroke-dashoffset .6s"/></svg>`;}
+function renderRings(){
+  const vis=visibleItems();const tot=vis.length,done=vis.filter(({it})=>checked(it)).length;const pct=tot?Math.round(done/tot*100):0;
+  const all=D.filter(it=>!SUNDAY.has(it.s)||isSunday());
+  const byLvl=l=>{const a=all.filter(it=>l==="core"?!!it.c:it.l===l);const dd=a.filter(it=>checked(it)).length;return a.length?Math.round(dd/a.length*100):0;};
+  const col={core:"#ff7a18",base:"#e9e9ee",recovery:"#5b8def",absolute:"#b07cff"};
+  $("#rings").innerHTML=
+    `<div class="ring">${ringSvg("url(#g)",pct)}<div><div class="rl">сегодня</div><div class="rv">${pct}%</div></div></div>`+
+    `<div class="ring">${ringSvg(col.core,byLvl("core"))}<div><div class="rl">ядро</div><div class="rv">${byLvl("core")}%</div></div></div>`+
+    `<div class="ring">${ringSvg(col.base,byLvl("base"))}<div><div class="rl">база</div><div class="rv">${byLvl("base")}%</div></div></div>`+
+    `<div class="ring">${ringSvg(col.recovery,byLvl("recovery"))}<div><div class="rl">восст.</div><div class="rv">${byLvl("recovery")}%</div></div></div>`+
+    `<div class="ring">${ringSvg(col.absolute,byLvl("absolute"))}<div><div class="rl">абсол.</div><div class="rv">${byLvl("absolute")}%</div></div></div>`+
+    `<svg width="0" height="0"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a18"/><stop offset="1" stop-color="#ffb347"/></linearGradient></defs></svg>`;
+}
+function badge(l){return `<span class="badge ${LVL[l].c}">${LVL[l].n}</span>`;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function renderItem(it,i){
+  const d=checked(it);const core=it.c?'<span class="badge b-core">Ядро</span>':"";
+  const fire=it.fire?'<span class="badge" style="background:rgba(255,92,92,.16);color:#ffb4b4">🔴</span>':"";
+  return `<div class="item ${d?"done":""}">
+    <div class="checkzone" data-i="${i}">
+      <div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#06241a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+      <div class="body"><div class="row1">${it.t?`<span class="time">${esc(it.t)}</span>`:""}${badge(it.l)}${core}${fire}</div>
+      <div class="txt">${esc(it.x)}</div>${it.n?`<div class="note">ⓘ ${esc(it.n)}</div>`:""}</div>
+    </div>
+    <button class="infobtn" data-info="${i}" title="Подробнее">i</button>
+  </div>`;
+}
+function renderList(){
+  const vis=visibleItems();const list=$("#list");
+  if(!vis.length){list.innerHTML='<div class="empty">Ничего не найдено.</div>';return;}
+  let html="";
+  SECS.forEach(sec=>{
+    const items=vis.filter(({it})=>it.s===sec);if(!items.length)return;
+    const done=items.filter(({it})=>checked(it)).length;
+    const useGrid=(sec==="Утро"||sec==="День")&&window.innerWidth>=880;
+    html+=`<div class="sec"><div class="sec-h"><span class="dot"></span><h2>${esc(sec)}</h2><span class="cnt">${done}/${items.length}</span></div>
+      <div class="${useGrid?"grid2":""}">${items.map(({it,i})=>renderItem(it,i)).join("")}</div></div>`;
+  });
+  list.innerHTML=html;
+  list.querySelectorAll(".checkzone").forEach(z=>z.onclick=()=>toggleItem(D[+z.dataset.i],z));
+  list.querySelectorAll(".infobtn").forEach(b=>b.onclick=e=>{e.stopPropagation();openInfo(D[+b.dataset.info]);});
+}
+function renderRules(){$("#rules").innerHTML=RULES.map((r,i)=>`<div class="rule"><div class="n">${i+1}</div><div class="rt">${r.t}</div></div>`).join("");}
+function renderEx(){
+  $("#exList").innerHTML=EX.map((e,i)=>`<div class="ex"><div class="exbody"><div class="t"><span class="x">⛔</span><span>${esc(e.t)}</span></div><div class="r">${esc(e.r)}</div></div><button class="infobtn" data-ex="${i}" title="Почему исключить">i</button></div>`).join("");
+  $("#exList").querySelectorAll(".infobtn").forEach(b=>b.onclick=()=>openInfoEx(+b.dataset.ex));
+}
+function updateProgress(){
+  if(mode==="min"){$("#streakTxt").textContent="🔥 "+calcStreak();return;}
+  const vis=visibleItems();const tot=vis.length;const done=vis.filter(({it})=>checked(it)).length;
+  const pct=tot?Math.round(done/tot*100):0;
+  $("#pfill").style.width=pct+"%";$("#pnum").textContent=done;$("#ptot").textContent=tot;$("#streakTxt").textContent="🔥 "+calcStreak();
+}
+function renderMin(){
+  $("#list").innerHTML=`<div class="sec"><div class="sec-h"><span class="dot" style="background:var(--min)"></span><h2>🚨 Минимум — только это</h2></div>`+
+    MIN.map((m,i)=>`<div class="item"><div class="checkzone" data-min="${i}"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#06241a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><div class="body"><div class="row1"><span class="badge" style="background:rgba(255,92,92,.16);color:#ffb4b4">Минимум</span></div><div class="txt">${esc(m.x)}</div>${m.n?`<div class="note">ⓘ ${esc(m.n)}</div>`:""}</div></div><button class="infobtn" data-mininfo="${i}">i</button></div>`).join("")+`</div>`;
+  $("#rings").innerHTML=`<div class="ring">${ringSvg("#ff5c5c",0)}<div><div class="rl">аварийный</div><div class="rv">5</div></div></div>`;
+  $("#chips").innerHTML="";$("#pfill").style.width="0%";$("#pnum").textContent="—";$("#ptot").textContent="5";$("#streakTxt").textContent="🔥 "+calcStreak();
+  $("#list").querySelectorAll(".checkzone").forEach(z=>z.onclick=()=>z.closest(".item").classList.toggle("done"));
+  $("#list").querySelectorAll(".infobtn").forEach(b=>b.onclick=e=>{e.stopPropagation();openInfoMin(+b.dataset.mininfo);});
+}
+function render(){if(mode==="min"){renderMin();return;}renderChips();renderRings();renderList();updateProgress();}
+
+/* ---------- INFO MODAL ---------- */
+function openInfo(it){
+  const fire=it.fire?`<div class="mnote">🔴 В этом пункте есть режим обострения кожи — смотри «На что обратить внимание».</div>`:"";
+  $("#infoModal").innerHTML=`<div class="mhead"><div class="mtitle">${esc(it.x)}</div><button class="mclose" id="infoClose">×</button></div>
+    <div class="mbadges">${badge(it.l)}${it.c?'<span class="badge b-core">Ядро</span>':""}${it.t?`<span class="badge b-base">${esc(it.t)}</span>`:""}</div>
+    ${it.n?`<div class="mnote">ⓘ ${esc(it.n)}</div>`:""}${fire}<div class="mdesc">${esc(it.d||"")}</div>`;
+  $("#infoOverlay").classList.remove("hidden");$("#infoClose").onclick=closeInfo;
+}
+function openInfoEx(i){const e=EX[i];
+  $("#infoModal").innerHTML=`<div class="mhead"><div class="mtitle">⛔ ${esc(e.t)}</div><button class="mclose" id="infoClose">×</button></div><div class="mdesc">${esc(e.r)}</div>`;
+  $("#infoOverlay").classList.remove("hidden");$("#infoClose").onclick=closeInfo;}
+function openInfoMin(i){const m=MIN[i];
+  $("#infoModal").innerHTML=`<div class="mhead"><div class="mtitle">🚨 ${esc(m.x)}</div><button class="mclose" id="infoClose">×</button></div>${m.n?`<div class="mnote">ⓘ ${esc(m.n)}</div>`:""}<div class="mdesc">${esc(m.d)}</div>`;
+  $("#infoOverlay").classList.remove("hidden");$("#infoClose").onclick=closeInfo;}
+function closeInfo(){$("#infoOverlay").classList.add("hidden");}
+$("#infoOverlay").onclick=e=>{if(e.target.id==="infoOverlay")closeInfo();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeInfo();});
+
+/* ---------- AUTH UI ---------- */
+let authMode="signin";
+function showAuth(){
+  const {u,k}=sbCreds();
+  if(!u||!k){
+    $("#authTitle").textContent="Подключить облако";
+    $("#authLead").textContent="Введи данные Supabase, чтобы синхронизировать прогресс. Или работай локально.";
+    $("#authForms").querySelectorAll(".field, #authSubmit, .authswitch").forEach(el=>el.style.display="none");
+    $("#cloudHint").style.display="block";
+  }else{
+    $("#authForms").querySelectorAll(".field, #authSubmit, .authswitch").forEach(el=>el.style.display="");
+    $("#cloudHint").style.display="none";setAuthMode("signin");
+  }
+  $("#authScreen").classList.remove("hidden");
+}
+function setAuthMode(m){
+  authMode=m;$("#authSubmit").textContent=m==="signin"?"Войти":"Создать аккаунт";
+  $("#authToggleText").textContent=m==="signin"?"Нет аккаунта?":"Уже есть аккаунт?";
+  $("#authToggle").textContent=m==="signin"?"Зарегистрироваться":"Войти";
+  $("#authTitle").textContent=m==="signin"?"Вход в облако":"Регистрация";
+  $("#authLead").textContent=m==="signin"?"Прогресс будет синхронизирован между устройствами.":"Создай аккаунт — и твой чек-лист поедет за тобой везде.";
+  $("#authErr").className="err";$("#authErr").textContent="";
+}
+async function doAuth(){
+  const email=$("#authEmail").value.trim(),pass=$("#authPass").value;$("#authErr").className="err";$("#authErr").textContent="";
+  if(!email||!pass){$("#authErr").textContent="Введи email и пароль.";return;}
+  try{
+    if(authMode==="signin"){const {error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error;}
+    else{const {error}=await sb.auth.signUp({email,password:pass});if(error)throw error;
+      $("#authErr").className="ok";$("#authErr").textContent="Проверь почту для подтверждения (если включено), затем войди.";return;}
+    await afterLogin();
+  }catch(e){$("#authErr").className="err";$("#authErr").textContent=e.message||"Ошибка входа";}
+}
+async function afterLogin(){
+  const sess=await sbSession();
+  if(sess){sbUser=sess.user;$("#authScreen").classList.add("hidden");setSync(online?"cloud":"local",online?"облако ✓":"оффлайн");await loadRemote();render();}
+}
+function goLocal(){localStorage.setItem("abs_local_choice","1");$("#authScreen").classList.add("hidden");setSync("local","локально");render();}
+function openSettings(){
+  if(sbReady&&sbUser){
+    $("#authTitle").textContent="Облако · "+sbUser.email;
+    $("#authLead").textContent="Синхронизация активна. Можно выйти, сменить облако или экспортировать данные.";
+    $("#authForms").innerHTML=`<button class="btn primary" id="doLogout">Выйти из облака (данные останутся локально)</button>
+      <button class="btn ghost" id="doChangeCloud">Сменить данные Supabase</button>
+      <button class="btn ghost" id="doExport">Экспорт прогресса (JSON)</button>
+      <button class="btn ghost" id="doImport">Импорт прогресса (JSON)</button>
+      <button class="btn ghost" id="doCloseSet">Закрыть</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none">`;
+    $("#authScreen").classList.remove("hidden");
+    $("#doLogout").onclick=async()=>{try{await sb.auth.signOut();}catch(e){}sbUser=null;setSync("local","локально");$("#authScreen").classList.add("hidden");render();};
+    $("#doChangeCloud").onclick=()=>{localStorage.removeItem("abs_sb_creds");sb=null;sbReady=false;sbUser=null;location.reload();};
+    $("#doExport").onclick=exportData;$("#doImport").onclick=()=>$("#importFile").click();$("#importFile").onchange=importData;
+    $("#doCloseSet").onclick=()=>$("#authScreen").classList.add("hidden");
+  }else showAuth();
+}
+function exportData(){
+  const payload={daily,persist,history,exported:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="absolyut-progress-"+today()+".json";a.click();
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=ev=>{try{const p=JSON.parse(ev.target.result);
+    if(p.daily){Object.assign(daily,p.daily);saveDaily();}if(p.persist){Object.assign(persist,p.persist);savePersist();}if(p.history){Object.assign(history,p.history);saveHist();}
+    render();alert("Прогресс импортирован.");$("#authScreen").classList.add("hidden");}catch(err){alert("Ошибка файла.");}};
+  r.readAsText(f);
+}
+function saveCloudCreds(){
+  const u=$("#sbUrl").value.trim(),k=$("#sbKey").value.trim();
+  if(!u||!k){$("#authErr").className="err";$("#authErr").textContent="Введи URL и key.";return;}
+  localStorage.setItem("abs_sb_creds",JSON.stringify({u,k}));SUPABASE_URL=u;SUPABASE_KEY=k;
+  if(initSb()){$("#authErr").className="ok";$("#authErr").textContent="Подключено. Перезагрузка…";setTimeout(()=>location.reload(),700);}
+  else{$("#authErr").className="err";$("#authErr").textContent="Не удалось инициализировать SDK.";}
+}
+
+/* ---------- CONTROLS ---------- */
+function setMode(m){mode=m;$("#mNormal").classList.toggle("on",m==="normal");$("#mMin").classList.toggle("on",m==="min");
+  $("#tabsWrap").style.display=m==="min"?"none":"flex";$("#rulesWrap").style.display=m==="min"?"none":"block";$("#searchWrap").style.display=m==="min"?"none":"block";
+  if(m==="min")renderMin();else render();}
+function setTab(t){tab=t;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+  $("#viewDo").classList.toggle("hidden",t!=="do");$("#viewEx").classList.toggle("hidden",t!=="ex");}
+
+/* ---------- INIT ---------- */
+(function init(){
+  $("#mNormal").onclick=()=>setMode("normal");$("#mMin").onclick=()=>setMode("min");
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+  $("#searchInput").oninput=e=>{search=e.target.value;renderList();};
+  $("#resetDay").onclick=()=>{daily={};saveDaily();recordHistory();render();};
+  $("#btnSettings").onclick=openSettings;
+  $("#authToggle").onclick=()=>setAuthMode(authMode==="signin"?"signup":"signin");
+  $("#authSubmit").onclick=doAuth;$("#authLocal").onclick=goLocal;$("#sbSave").onclick=saveCloudCreds;
+  $("#authPass").addEventListener("keydown",e=>{if(e.key==="Enter")doAuth();});
+  renderRules();renderEx();
+
+  const hasCreds=!!(sbCreds().u&&sbCreds().k);
+  if(initSb()){
+    sb.auth.onAuthStateChange(async(ev,sess)=>{sbUser=sess?sess.user:null;});
+    sbSession().then(async sess=>{
+      if(sess){sbUser=sess.user;setSync(online?"cloud":"local",online?"облако ✓":"оффлайн");await loadRemote();recordHistory();render();}
+      else if(localStorage.getItem("abs_local_choice")){setSync("local","локально");recordHistory();render();}
+      else if(localStorage.getItem("abs_onb")){showAuth();recordHistory();render();}
+      else{setSync("local","локально");recordHistory();render();} /* первый запуск: онбординг виден, облако предложит onbClose */
+    });
+  }else{recordHistory();render();}
+
+  if(!localStorage.getItem("abs_onb"))$("#onbOverlay").classList.remove("hidden");
+  $("#onbClose").onclick=()=>{localStorage.setItem("abs_onb","1");$("#onbOverlay").classList.add("hidden");
+    if(!sbUser&&!localStorage.getItem("abs_local_choice"))showAuth();};
+
+  window.addEventListener("online",()=>{online=true;if(sbReady&&sbUser){setSync("cloud","облако ✓");loadRemote();}else setSync("local","локально");});
+  window.addEventListener("offline",()=>{online=false;setSync("off","оффлайн");});
+  setInterval(()=>{const k="abs_d_"+today();if(localStorage.getItem(k)!==JSON.stringify(daily)){daily=JSON.parse(localStorage.getItem(k)||"{}");render();}},60000);
+  window.addEventListener("resize",()=>{if(mode==="normal"&&tab==="do")renderList();});
+})();
+</script>
+</body>
+</html>
